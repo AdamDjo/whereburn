@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "whereburn"
+version = "0.1.0"
+description = "Explain where the tokens of your Codex and Claude Code sessions went, in plain words."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+keywords = ["codex", "claude-code", "tokens", "llm", "usage", "cli"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Environment :: Console",
+  "Topic :: Software Development",
+]
+
+[project.scripts]
+whereburn = "whereburn.cli:main"
+
+[tool.setuptools]
+packages = ["whereburn"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"

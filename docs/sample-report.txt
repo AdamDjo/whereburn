@@ -1,0 +1,35 @@
+whereburn: where your tokens went
+
+Session 2026-01-02 10:00  [codex]  folder: project
+  1.2 M tokens sent to the model (97% from cache), 2 k written back.
+  Main session: 1.1 M in, 9 model calls, 8 actions, context peak 152 k
+    - Subagent Scout: 140 k in, 2 model calls, 1 actions, context peak 90 k
+  Biggest tool outputs: exec_command 20 k, web_fetch 10 k, wait 3
+
+  Main causes (estimates, they overlap):
+  1. Long conversation (~958 k tokens)
+     Each step re-sends the whole history. The main session grew to 152 k tokens, so its last steps each cost 152 k tokens, even for a one-line reply.
+     Fix: One session per step. Save notes to a file and start a fresh session when the context passes ~100 k tokens.
+  2. Polling (~758 k tokens)
+     6 'wait' or 'sleep' calls. Each check is a full model call that re-reads the whole context just to learn 'not done yet'.
+     Fix: Don't poll. Run long jobs in a terminal that notifies you when they end, or wait once with a long timeout.
+  3. Big tool outputs (~170 k tokens)
+     2 tool output(s) over 5 k tokens stayed in the history and were re-read at each later step. The worst: 'exec_command', 20 k tokens re-read 8 times.
+     Fix: Cut outputs at the source: limit lines (head, grep, a max output size), write long results to a file and read only the part you need.
+  4. Images (~21 k tokens)
+     1 image(s) viewed, 1 of them at full size. An image stays in the history like text and is re-read at each later step (estimate).
+     Fix: Shrink images to about 1000 px wide, or put several in one contact sheet. Prefer measurements or text over screenshots.
+
+Session 2026-01-03 11:00  [claude]  folder: project
+  42 k tokens sent to the model (59% from cache), 300 written back.
+  Main session: 39 k in, 4 model calls, 3 actions, context peak 14 k
+    - Subagent researcher: 3 k in, 1 model calls, 0 actions, context peak 3 k
+  Biggest tool outputs: Read 8 k, Agent 1, Bash 1
+
+  Main causes (estimates, they overlap):
+  1. Big tool outputs (~15 k tokens)
+     1 tool output(s) over 5 k tokens stayed in the history and were re-read at each later step. The worst: 'Read', 8 k tokens re-read 2 times.
+     Fix: Cut outputs at the source: limit lines (head, grep, a max output size), write long results to a file and read only the part you need.
+  2. Images (~2 k tokens)
+     1 image(s) viewed. An image stays in the history like text and is re-read at each later step (estimate).
+     Fix: Shrink images to about 1000 px wide, or put several in one contact sheet. Prefer measurements or text over screenshots.

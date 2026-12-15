@@ -1,0 +1,2 @@
+{"type": "user", "sessionId": "sess-main", "isSidechain": true, "message": {"role": "user", "content": "do research"}}
+{"type": "assistant", "sessionId": "sess-main", "cwd": "/home/demo/project", "timestamp": "2026-01-03T10:00:00Z", "isSidechain": true, "message": {"id": "s1", "usage": {"input_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 3000, "output_tokens": 40}, "content": [{"type": "text", "text": "done"}]}}

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+# Never commit real session logs.
+*.jsonl
+!tests/fixtures/**/*.jsonl
+.env
