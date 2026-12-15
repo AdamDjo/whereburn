@@ -12,6 +12,21 @@ MIN_POLLS = 5
 SUBAGENT_SHARE = 0.20
 
 
+# One standing rule per cause, ready to paste into AGENTS.md or CLAUDE.md.
+RULES = {
+    "history": "One session per step. When the context passes ~100k tokens, write the "
+    "useful notes to a file and continue in a fresh session.",
+    "subagents": "Give each subagent a short brief and ask for an answer of about 10 lines. "
+    "Subagents read search snippets or parts of pages, never whole pages.",
+    "outputs": "Never print a whole file, page or log. Limit output (head, grep, a max size) "
+    "and write long results to a file, then read only the part you need.",
+    "polling": "Never poll with wait or sleep loops. Run long jobs in a terminal that "
+    "notifies when they end, or wait once with a long timeout.",
+    "images": "Shrink images to about 1000 px wide before viewing them, and put several "
+    "in one contact sheet. Prefer measurements or text over screenshots.",
+}
+
+
 @dataclass
 class Cause:
     key: str
@@ -19,6 +34,10 @@ class Cause:
     tokens: int  # estimated tokens, causes can overlap
     detail: str
     fix: str
+
+    @property
+    def rule(self) -> str:
+        return RULES[self.key]
 
 
 def link_families(sessions: list[Session]) -> list[Session]:

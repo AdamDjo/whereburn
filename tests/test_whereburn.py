@@ -104,6 +104,24 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(data[0]["total_input_tokens"], 1_237_500)
         self.assertEqual(data[0]["causes"][0]["key"], "history")
 
+    def test_rules_one_per_cause(self):
+        text = run(str(CODEX), "--rules")
+        self.assertTrue(text.startswith("## Token budget (from whereburn)"))
+        rules = [line for line in text.splitlines() if line.startswith("- ")]
+        self.assertEqual(len(rules), 4)  # history, polling, outputs, images
+        self.assertIn("Never poll", text)
+        self.assertNotIn("subagent", text.lower())
+
+    def test_rules_merge_sessions_without_duplicates(self):
+        text = run(str(CODEX), str(CLAUDE), "--rules", "--top", "2")
+        rules = [line for line in text.splitlines() if line.startswith("- ")]
+        self.assertEqual(len(rules), len(set(rules)))
+        self.assertEqual(len(rules), 4)
+
+    def test_report_lines_are_wrapped(self):
+        text = run(str(CODEX), str(CLAUDE), "--top", "2")
+        self.assertLessEqual(max(len(line) for line in text.splitlines()), 88)
+
     def test_date_filter(self):
         self.assertIn("No session found", run(str(CODEX), "--date", "1999-01-01"))
 
