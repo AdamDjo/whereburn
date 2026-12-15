@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import textwrap
 from datetime import datetime
 from pathlib import PurePosixPath, PureWindowsPath
 
@@ -22,6 +23,13 @@ def folder(cwd: str) -> str:
         return "?"
     path = PureWindowsPath(cwd) if "\\" in cwd else PurePosixPath(cwd)
     return path.name or cwd
+
+
+WIDTH = 88
+
+
+def wrapped(text: str, first: str, indent: str = "     ") -> list[str]:
+    return textwrap.wrap(text, WIDTH, initial_indent=first, subsequent_indent=indent)
 
 
 def pct(part: int, whole: int) -> int:
@@ -66,8 +74,8 @@ def render(root: Session) -> str:
     lines.append("  Main causes (estimates, they overlap):")
     for number, cause in enumerate(causes, 1):
         lines.append(f"  {number}. {cause.title} (~{fmt(cause.tokens)} tokens)")
-        lines.append(f"     {cause.detail}")
-        lines.append(f"     Fix: {cause.fix}")
+        lines.extend(wrapped(cause.detail, "     "))
+        lines.extend(wrapped("Fix: " + cause.fix, "     "))
     return "\n".join(lines)
 
 
@@ -89,6 +97,21 @@ def render_all(roots: list[Session], detailed: int) -> str:
                 f"{fmt(root.family_input())}{extra}"
             )
     return "\n".join(out).rstrip() + "\n"
+
+
+def render_rules(roots: list[Session]) -> str:
+    """A rules block for AGENTS.md / CLAUDE.md, one rule per cause found."""
+    rules: list[str] = []
+    for root in roots:
+        for cause in find_causes(root):
+            if cause.rule not in rules:
+                rules.append(cause.rule)
+    if not rules:
+        return "No rule needed: no cause found in these sessions.\n"
+    lines = ["## Token budget (from whereburn)", ""]
+    for rule in rules:
+        lines.extend(textwrap.wrap(rule, WIDTH, initial_indent="- ", subsequent_indent="  "))
+    return "\n".join(lines) + "\n"
 
 
 def to_dict(root: Session) -> dict:
@@ -117,7 +140,14 @@ def to_dict(root: Session) -> dict:
         "total_input_tokens": root.family_input(),
         "sessions": [one(s) for s in root.family()],
         "causes": [
-            {"key": c.key, "title": c.title, "tokens": c.tokens, "detail": c.detail, "fix": c.fix}
+            {
+                "key": c.key,
+                "title": c.title,
+                "tokens": c.tokens,
+                "detail": c.detail,
+                "fix": c.fix,
+                "rule": c.rule,
+            }
             for c in find_causes(root)
         ],
     }

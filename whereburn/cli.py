@@ -11,7 +11,7 @@ from pathlib import Path
 from . import __version__, claude, codex
 from .analysis import link_families
 from .model import Session
-from .report import render_all, to_dict
+from .report import render_all, render_rules, to_dict
 
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -40,6 +40,11 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--codex-dir", type=Path, default=None)
     parser.add_argument("--claude-dir", type=Path, default=None)
     parser.add_argument("--json", action="store_true", help="print JSON instead of text")
+    parser.add_argument(
+        "--rules",
+        action="store_true",
+        help="print rules to paste into AGENTS.md or CLAUDE.md, one per cause found",
+    )
     parser.add_argument("--version", action="version", version=f"whereburn {__version__}")
     return parser.parse_args(argv)
 
@@ -89,8 +94,11 @@ def keep(root: Session, args: argparse.Namespace) -> bool:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     roots = [r for r in link_families(load(args)) if keep(r, args)]
-    if args.json:
-        print(json.dumps([to_dict(r) for r in roots[: max(1, args.top)]], indent=2))
+    top = roots[: max(1, args.top)]
+    if args.rules:
+        sys.stdout.write(render_rules(top))
+    elif args.json:
+        print(json.dumps([to_dict(r) for r in top], indent=2))
     else:
         sys.stdout.write(render_all(roots, max(1, args.top)))
     return 0
