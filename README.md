@@ -9,12 +9,12 @@ tokens, with one concrete fix for each cause.
 - Reads Codex logs (`$CODEX_HOME/sessions/**/rollout-*.jsonl`) and Claude Code
   transcripts (`~/.claude/projects/**/*.jsonl`).
 - Groups each session with its subagents.
-- Local only: no network, no account, no dependency. Python 3.9+ standard library.
+- Local only: no network, no account, no dependency. Python 3.10+ standard library.
 
 ## Install
 
 ```bash
-pipx install git+https://github.com/<owner>/whereburn
+pipx install git+https://github.com/AdamDjo/whereburn
 # or, from a clone:
 python -m whereburn
 ```
