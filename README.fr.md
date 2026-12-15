@@ -9,12 +9,12 @@ session a consommé autant de tokens, avec une correction concrète pour chaque 
 - Lit les journaux de Codex (`$CODEX_HOME/sessions/**/rollout-*.jsonl`) et de Claude Code
   (`~/.claude/projects/**/*.jsonl`).
 - Regroupe chaque session avec ses sous-agents.
-- Tout reste local : pas de réseau, pas de compte, aucune dépendance. Python 3.9+.
+- Tout reste local : pas de réseau, pas de compte, aucune dépendance. Python 3.10+.
 
 ## Installer
 
 ```bash
-pipx install git+https://github.com/<owner>/whereburn
+pipx install git+https://github.com/AdamDjo/whereburn
 # ou, depuis une copie du dépôt :
 python -m whereburn
 ```
