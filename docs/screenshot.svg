@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="787" height="687" viewBox="0 0 787 687" role="img" aria-label="whereburn report on the test fixtures">
+<rect width="787" height="687" rx="10" fill="#0d1117" stroke="#30363d"/>
+<circle cx="20" cy="17" r="6" fill="#ff5f57"/>
+<circle cx="40" cy="17" r="6" fill="#febc2e"/>
+<circle cx="60" cy="17" r="6" fill="#28c840"/>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" xml:space="preserve" style="white-space:pre">
+<text x="22" y="56" fill="#79c0ff" font-weight="700">$ <tspan fill="#f0f6fc">whereburn tests/fixtures/codex</tspan></text>
+<text x="22.0" y="76" fill="#c9d1d9"></text>
+<text x="22.0" y="96" fill="#ff9e44" font-weight="700">whereburn: where your tokens went</text>
+<text x="22.0" y="116" fill="#c9d1d9"></text>
+<text x="22.0" y="136" fill="#f0f6fc" font-weight="700">Session 2026-01-02 09:00  [codex]  folder: project</text>
+<text x="38.9" y="156" fill="#c9d1d9">1.2 M tokens sent to the model (97% from cache), 2 k written back.</text>
+<text x="38.9" y="176" fill="#c9d1d9">Main session: 1.1 M in, 9 model calls, 8 actions, context peak 152 k</text>
+<text x="55.8" y="196" fill="#c9d1d9">- Subagent Scout: 140 k in, 2 model calls, 1 actions, context peak 90 k</text>
+<text x="38.9" y="216" fill="#c9d1d9">Biggest tool outputs: exec_command 20 k, web_fetch 10 k, wait 3</text>
+<text x="22.0" y="236" fill="#c9d1d9"></text>
+<text x="38.9" y="256" fill="#8b949e">Main causes (estimates, they overlap):</text>
+<text x="38.9" y="276" fill="#e3b341" font-weight="700">1. Long conversation (~958 k tokens)</text>
+<text x="64.2" y="296" fill="#c9d1d9">Each step re-sends the whole history. The main session grew to 152 k tokens, so its</text>
+<text x="64.2" y="316" fill="#c9d1d9">last steps each cost 152 k tokens, even for a one-line reply.</text>
+<text x="64.2" y="336" fill="#56d364">Fix: One session per step. Save notes to a file and start a fresh session when the</text>
+<text x="64.2" y="356" fill="#56d364">context passes ~100 k tokens.</text>
+<text x="38.9" y="376" fill="#e3b341" font-weight="700">2. Polling (~758 k tokens)</text>
+<text x="64.2" y="396" fill="#c9d1d9">6 &#x27;wait&#x27; or &#x27;sleep&#x27; calls. Each check is a full model call that re-reads the whole</text>
+<text x="64.2" y="416" fill="#c9d1d9">context just to learn &#x27;not done yet&#x27;.</text>
+<text x="64.2" y="436" fill="#56d364">Fix: Don&#x27;t poll. Run long jobs in a terminal that notifies you when they end, or</text>
+<text x="64.2" y="456" fill="#56d364">wait once with a long timeout.</text>
+<text x="38.9" y="476" fill="#e3b341" font-weight="700">3. Big tool outputs (~170 k tokens)</text>
+<text x="64.2" y="496" fill="#c9d1d9">2 tool output(s) over 5 k tokens stayed in the history and were re-read at each</text>
+<text x="64.2" y="516" fill="#c9d1d9">later step. The worst: &#x27;exec_command&#x27;, 20 k tokens re-read 8 times.</text>
+<text x="64.2" y="536" fill="#56d364">Fix: Cut outputs at the source: limit lines (head, grep, a max output size), write</text>
+<text x="64.2" y="556" fill="#56d364">long results to a file and read only the part you need.</text>
+<text x="38.9" y="576" fill="#e3b341" font-weight="700">4. Images (~21 k tokens)</text>
+<text x="64.2" y="596" fill="#c9d1d9">1 image(s) viewed, 1 of them at full size. An image stays in the history like text</text>
+<text x="64.2" y="616" fill="#c9d1d9">and is re-read at each later step (estimate).</text>
+<text x="64.2" y="636" fill="#56d364">Fix: Shrink images to about 1000 px wide, or put several in one contact sheet.</text>
+<text x="64.2" y="656" fill="#56d364">Prefer measurements or text over screenshots.</text>
+</g>
+</svg>
