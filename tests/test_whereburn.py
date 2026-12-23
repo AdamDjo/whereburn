@@ -1,12 +1,14 @@
 import io
 import json
+import shutil
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
 from whereburn import claude, codex
 from whereburn.analysis import find_causes, fmt, link_families
-from whereburn.cli import main
+from whereburn.cli import long_path, main
 
 FIXTURES = Path(__file__).parent / "fixtures"
 CODEX = FIXTURES / "codex"
@@ -124,6 +126,29 @@ class ReportTests(unittest.TestCase):
 
     def test_date_filter(self):
         self.assertIn("No session found", run(str(CODEX), "--date", "1999-01-01"))
+
+
+class LongPathTests(unittest.TestCase):
+    def setUp(self):
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, long_path(root))
+        self.logs = root / ("a" * 120) / ("b" * 120)
+        shutil.copytree(CLAUDE, long_path(self.logs))
+
+    def test_reads_logs_over_260_characters(self):
+        expected = json.loads(run(str(CLAUDE), "--json"))
+        self.assertGreater(len(str(self.logs)), 240)
+        for argv in (
+            [str(self.logs)],
+            ["--source", "claude", "--claude-dir", str(self.logs), "--days", "0"],
+        ):
+            self.assertEqual(json.loads(run(*argv, "--json")), expected)
+
+    def test_reads_one_long_file(self):
+        log = max(long_path(self.logs).rglob("*.jsonl"), key=lambda path: len(str(path)))
+        plain = str(log).removeprefix("\\\\?\\")
+        self.assertGreater(len(plain), 260)
+        self.assertEqual(len(json.loads(run(plain, "--json"))), 1)
 
 
 if __name__ == "__main__":

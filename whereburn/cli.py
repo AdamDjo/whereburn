@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -49,10 +50,22 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def long_path(path: Path) -> Path:
+    """Let Windows open paths over 260 characters (Claude Code nests subagent logs deep)."""
+    if sys.platform != "win32":
+        return path
+    full = os.path.abspath(path)
+    if full.startswith("\\\\?\\"):
+        return Path(full)
+    if full.startswith("\\\\"):
+        return Path("\\\\?\\UNC\\" + full[2:])
+    return Path("\\\\?\\" + full)
+
+
 def load(args: argparse.Namespace) -> list[Session]:
     sessions: list[Session] = []
     if args.paths:
-        for path in args.paths:
+        for path in map(long_path, args.paths):
             for log in codex.find_logs(path) if path.is_dir() else [path]:
                 if log.name.startswith("rollout-") and args.source != "claude":
                     sessions.append(codex.read_session(log))
@@ -63,9 +76,9 @@ def load(args: argparse.Namespace) -> list[Session]:
                 )
     else:
         if args.source in ("all", "codex"):
-            sessions.extend(codex.read_all(args.codex_dir or codex.default_dir()))
+            sessions.extend(codex.read_all(long_path(args.codex_dir or codex.default_dir())))
         if args.source in ("all", "claude"):
-            sessions.extend(claude.read_all(args.claude_dir or claude.default_dir()))
+            sessions.extend(claude.read_all(long_path(args.claude_dir or claude.default_dir())))
     return [s for s in sessions if s.model_calls]
 
 
